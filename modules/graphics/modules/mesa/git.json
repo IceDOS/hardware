@@ -1,7 +1,7 @@
 {
-  "version": "27.0.0-devel-15262f1",
-  "rev": "15262f16f33b4a1b9d86aa0e78fa55d1dc337fe9",
-  "hash": "sha256-3p6k8jJGGSWHmEwWDh7iYwQpf+/sqSLaBHBZFX4gccI=",
+  "version": "27.0.0-devel-afec8ff",
+  "rev": "afec8ff30389de8a236233b8b4401a1fd9a43a76",
+  "hash": "sha256-n2IX648o58nWrpZ70TWWs9Md5yejB6mQPE25aomxrEQ=",
   "wraps": [
     {
       "pname": "bitflags",
