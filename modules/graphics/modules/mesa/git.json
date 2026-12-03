@@ -1,7 +1,7 @@
 {
-  "version": "27.0.0-devel-a0d5938",
-  "rev": "a0d593804d5b4acbe76f94086613cffcac7c2ff6",
-  "hash": "sha256-JHVkngTj3tZYeTJJC0BCmdaVnFUwL+BwgTzU0l0AH08=",
+  "version": "27.0.0-devel-934c6cd",
+  "rev": "934c6cd894baad0381ef8c50989489175d57d165",
+  "hash": "sha256-tJaWgQR4/lZ/UT3EJt/4SbioG+fNQRoD8nj0LPPqeJI=",
   "wraps": [
     {
       "pname": "bitflags",
@@ -62,6 +62,11 @@
       "pname": "mach2",
       "version": "0.7.0",
       "hash": "sha256-sNKOKT8rjJ0rLRwBk708HL3A0s85aIjcARYvfPnWw/M="
+    },
+    {
+      "pname": "magma-gpu",
+      "version": "0.1.91",
+      "hash": "sha256-xuGK/pXUlmt4eBwCVRqEr5fJcgUiD39/TTvqsihOpNk="
     },
     {
       "pname": "once_cell",
