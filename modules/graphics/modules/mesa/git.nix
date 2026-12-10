@@ -1,50 +1,75 @@
 {
   nixpkgs.overlays = [
     (final: super: {
-      mesa = super.mesa.overrideAttrs (
-        old:
-        let
-          patchDir = ./patches;
-          entries = builtins.readDir patchDir;
-          patchFiles = builtins.filter (
-            name:
-            builtins.stringLength name > 6
-            && builtins.substring (builtins.stringLength name - 6) 6 name == ".patch"
-          ) (builtins.attrNames entries);
-          source = builtins.fromJSON (builtins.readFile ./git.json);
-          virtioFlag = "-Damdgpu-virtio=true";
-        in
-        {
-          version = source.version;
-          src = final.fetchFromGitLab {
-            domain = "gitlab.freedesktop.org";
-            owner = "mesa";
-            repo = "mesa";
-            inherit (source) rev hash;
-          };
+      mesa =
+        (super.mesa.override (
+          let
+            # mesa main raises its dependency floors ahead of nixpkgs: 27.0.0 wants
+            # DirectX-Headers >= 1.620.2, nixpkgs ships 1.619.1, and the offline build
+            # cannot fall back to the wrap download. Mesa's own subproject wrap pins
+            # this release.
+            dxheadersVersion = "1.620.2";
+          in
+          {
+            directx-headers =
+              if final.lib.versionOlder super.directx-headers.version dxheadersVersion then
+                super.directx-headers.overrideAttrs (old: {
+                  version = dxheadersVersion;
+                  src = final.fetchFromGitHub {
+                    owner = "microsoft";
+                    repo = "DirectX-Headers";
+                    rev = "v${dxheadersVersion}";
+                    hash = "sha256-o6FvnPSk+02/Q2Wwhmyc7y97A9OD03VEB+ybMV7jgS4=";
+                  };
+                })
+              else
+                throw "mesa-git: nixpkgs directx-headers version is ${super.directx-headers.version}, which is >= ${dxheadersVersion}; delete the directx-headers override from git.nix";
+          }
+        )).overrideAttrs
+          (
+            old:
+            let
+              patchDir = ./patches;
+              entries = builtins.readDir patchDir;
+              patchFiles = builtins.filter (
+                name:
+                builtins.stringLength name > 6
+                && builtins.substring (builtins.stringLength name - 6) 6 name == ".patch"
+              ) (builtins.attrNames entries);
+              source = builtins.fromJSON (builtins.readFile ./git.json);
+              virtioFlag = "-Damdgpu-virtio=true";
+            in
+            {
+              version = source.version;
+              src = final.fetchFromGitLab {
+                domain = "gitlab.freedesktop.org";
+                owner = "mesa";
+                repo = "mesa";
+                inherit (source) rev hash;
+              };
 
-          patches = map (f: patchDir + "/${f}") patchFiles;
+              patches = map (f: patchDir + "/${f}") patchFiles;
 
-          # Mesa main made amdgpu-virtio a deprecated alias of the amd-options array, which rejects "true".
-          mesonFlags =
-            if builtins.elem virtioFlag old.mesonFlags then
-              map (f: if f == virtioFlag then "-Damd-options=use-llvm,virtio" else f) old.mesonFlags
-            else
-              throw "mesa-git: nixpkgs' mesa no longer passes ${virtioFlag}, update the amd-options workaround in git.nix";
+              # Mesa main made amdgpu-virtio a deprecated alias of the amd-options array, which rejects "true".
+              mesonFlags =
+                if builtins.elem virtioFlag old.mesonFlags then
+                  map (f: if f == virtioFlag then "-Damd-options=use-llvm,virtio" else f) old.mesonFlags
+                else
+                  throw "mesa-git: nixpkgs' mesa no longer passes ${virtioFlag}, update the amd-options workaround in git.nix";
 
-          env = (old.env or { }) // {
-            MESON_PACKAGE_CACHE_DIR = import ./package-cache.nix {
-              inherit (final) fetchCrate lib runCommand;
-            } source.wraps;
-          };
+              env = (old.env or { }) // {
+                MESON_PACKAGE_CACHE_DIR = import ./package-cache.nix {
+                  inherit (final) fetchCrate lib runCommand;
+                } source.wraps;
+              };
 
-          postPatch = ''
-            patchShebangs .
-          '';
+              postPatch = ''
+                patchShebangs .
+              '';
 
-          NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -Wno-error=format";
-        }
-      );
+              NIX_CFLAGS_COMPILE = (old.NIX_CFLAGS_COMPILE or "") + " -Wno-error=format";
+            }
+          );
     })
   ];
 }
