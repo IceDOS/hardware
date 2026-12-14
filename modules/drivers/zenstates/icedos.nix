@@ -28,7 +28,7 @@
         }:
 
         let
-          inherit (lib) concatStringsSep map optionals;
+          inherit (lib) concatStringsSep optionals;
           inherit (config.icedos.hardware.drivers.zenstates) serviceArgs;
 
           # Escape each arg for ExecStart= (matches nixpkgs systemd module:
