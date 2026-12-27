@@ -24,6 +24,24 @@
                 })
               else
                 throw "mesa-git: nixpkgs directx-headers version is ${super.directx-headers.version}, which is >= ${dxheadersVersion}; delete the directx-headers override from git.nix";
+
+            # rust-bindgen 0.73.2 + clang 23 emit __BindgenOpaqueArray8 for size_t (rust-lang/rust-bindgen#3509).
+            rust-bindgen =
+              if final.lib.versionOlder super.rust-bindgen-unwrapped.version "0.73.2" then
+                super.rust-bindgen
+              else if super.rust-bindgen-unwrapped.version == "0.73.2" then
+                super.rust-bindgen.override {
+                  rust-bindgen-unwrapped = super.rust-bindgen-unwrapped.overrideAttrs (old: {
+                    patches = (old.patches or [ ]) ++ [
+                      (final.fetchpatch {
+                        url = "https://github.com/rust-lang/rust-bindgen/commit/296449e41098847039e091e304404436d9b2144a.patch";
+                        hash = "sha256-SM6mAzZtcfyxg7V32CK78nEOWqlY25ueQwLJKLdV2iM=";
+                      })
+                    ];
+                  });
+                }
+              else
+                throw "mesa-git: nixpkgs rust-bindgen is ${super.rust-bindgen-unwrapped.version}; verify PR #3510 landed and delete the override from git.nix";
           }
         )).overrideAttrs
           (
