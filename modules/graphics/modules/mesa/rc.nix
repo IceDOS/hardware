@@ -32,6 +32,8 @@
                 owner = "mesa";
                 repo = "mesa";
                 inherit (source) rev hash;
+                # Avoid gitlab.freedesktop.org's unauthenticated API/web 429 throttle.
+                forceFetchGit = true;
               };
 
               patches = map (f: patchDir + "/${f}") patchFiles;
