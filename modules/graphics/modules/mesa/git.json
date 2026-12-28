@@ -1,17 +1,12 @@
 {
-  "version": "27.0.0-devel-3782594",
-  "rev": "378259423449d7b45f335ae4c6b4b7d10ba61549",
-  "hash": "sha256-HdcPa5sptloxLWWYvqbbY0hg7iDFkV0BszdQsd99N08=",
+  "version": "27.0.0-devel-44a9ebb",
+  "rev": "44a9ebbe9aaeace0453740a28a2db275d8d0604d",
+  "hash": "sha256-HfVMRqIdLnUuXDk8ZJVWwK7rGkrt2y+hknw1O5X2oLE=",
   "wraps": [
     {
       "pname": "bitflags",
       "version": "2.9.1",
       "hash": "sha256-G45WmF7GLRfpwQAdyJyI7NfcCOR+ul7Hwpx7Xu7N6Wc="
-    },
-    {
-      "pname": "cfg-if",
-      "version": "1.0.0",
-      "hash": "sha256-uvHeQzl2FYi8Bhnjy8ASDuWC67dLU7Tvv3kRe9LaQP0="
     },
     {
       "pname": "elf",
@@ -22,11 +17,6 @@
       "pname": "equivalent",
       "version": "1.0.1",
       "hash": "sha256-VEOAfW3/aTc9Qzq571N4rY31DKYpjK8V3m5S4kqvVNU="
-    },
-    {
-      "pname": "errno",
-      "version": "0.3.12",
-      "hash": "sha256-zqFO+TVeO+qwY3A6qdqxWv0l8GZ8NBMQweUnS7HQ2hg="
     },
     {
       "pname": "flatbuffers",
@@ -44,29 +34,14 @@
       "hash": "sha256-Fo+3Fd2kchXjYJEsCWZJ0j1Yvzkqxi9zkZ6DF0XkDyY="
     },
     {
-      "pname": "libc",
-      "version": "0.2.185",
-      "hash": "sha256-Uv8sD+m8bLaxSgWSwv9Pqc64PuqduXmwSHzQVJRqK48="
-    },
-    {
       "pname": "llvm-sys",
       "version": "201.0.1",
       "hash": "sha256-m7lH6LeSVMoQ1JbQeYqboSh9z2jlCpKwFv7BzEW+9Ec="
     },
     {
-      "pname": "log",
-      "version": "0.4.27",
-      "hash": "sha256-E9wt81HjICeDof4NRDdfcpX/tASSZ7DzAYNG3BIqHZQ="
-    },
-    {
       "pname": "mach2",
       "version": "0.7.0",
       "hash": "sha256-sNKOKT8rjJ0rLRwBk708HL3A0s85aIjcARYvfPnWw/M="
-    },
-    {
-      "pname": "magma-gpu",
-      "version": "0.1.91",
-      "hash": "sha256-xuGK/pXUlmt4eBwCVRqEr5fJcgUiD39/TTvqsihOpNk="
     },
     {
       "pname": "once_cell",
@@ -109,11 +84,6 @@
       "hash": "sha256-KR7Jq179k0qvUDpkZsXVJRU10QjudHRyw5d8xazIaO8="
     },
     {
-      "pname": "remain",
-      "version": "0.2.12",
-      "hash": "sha256-GtXgESMMrSdNBTJGDFq2mCjqR651aBtCqEFmPv/695Q="
-    },
-    {
       "pname": "roxmltree",
       "version": "0.20.0",
       "hash": "sha256-bCC2eTtcL6ZVOyUBVLeNbQ2zfnJwCuNfrZOHpG9IfJc="
@@ -124,24 +94,9 @@
       "hash": "sha256-NXcD1BNltLJ8WQ4+2R6rsbZj8HxMCECV5gy+1DYt/w0="
     },
     {
-      "pname": "rustix",
-      "version": "1.1.4",
-      "hash": "sha256-tv5FZblRi4PvT5G7R84pYgyoKL0yy35AjwBi6ZMLoZA="
-    },
-    {
       "pname": "syn",
       "version": "2.0.87",
       "hash": "sha256-JapM40bQOm3NaN2LQBC8t05U5iyQxXPzlMRurpmroy0="
-    },
-    {
-      "pname": "thiserror",
-      "version": "2.0.11",
-      "hash": "sha256-1FLyhLc+bXbdNnWKDIaEsdW+MfkridB/1YIhdXMiBvw="
-    },
-    {
-      "pname": "thiserror-impl",
-      "version": "2.0.11",
-      "hash": "sha256-Jq/BuuqKmJM37rUrbnKgOXgM5Fw+38ycW50RL+6xc8I="
     },
     {
       "pname": "ucd-trie",
@@ -167,16 +122,6 @@
       "pname": "xml",
       "version": "1.2.1",
       "hash": "sha256-uKpJjSLJu69IIymDm8ViDEa+J1oZqBLpoiorB1KaZCo="
-    },
-    {
-      "pname": "zerocopy",
-      "version": "0.8.13",
-      "hash": "sha256-Z5FKtFHzv9Lmnl6dLvOFhITnB01j8gT9Fm7DkbVN4h0="
-    },
-    {
-      "pname": "zerocopy-derive",
-      "version": "0.8.13",
-      "hash": "sha256-eYjXOkMDyiid8DMWvEkOk0rM83Gva8dFOTzzwsXE8l0="
     }
   ]
 }
