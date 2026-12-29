@@ -42,6 +42,13 @@
                 }
               else
                 throw "mesa-git: nixpkgs rust-bindgen is ${super.rust-bindgen-unwrapped.version}; verify PR #3510 landed and delete the override from git.nix";
+
+            # Mesa main dropped gfxstream (bdeb6015), which nixpkgs' mesa still enables.
+            vulkanDrivers =
+              if builtins.elem "gfxstream" super.mesa.vulkanDrivers then
+                final.lib.remove "gfxstream" super.mesa.vulkanDrivers
+              else
+                throw "mesa-git: nixpkgs' mesa no longer includes gfxstream in vulkanDrivers; delete the workaround from git.nix";
           }
         )).overrideAttrs
           (
