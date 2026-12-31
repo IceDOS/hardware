@@ -3,6 +3,7 @@
 # shellcheck shell=bash
 
 set -euo pipefail
+shopt -s inherit_errexit
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PATCHES_DIR="$SCRIPT_DIR/patches"
@@ -76,10 +77,18 @@ sync_patches() {
 # --- Compute SRI hash for a source tarball ---
 compute_hash() {
   local path="$1"
-  local file_url="file://$path"
-  local nar_hash
-  nar_hash=$(nix-prefetch-url --unpack --type sha256 "$file_url" 2>/dev/null | tail -1)
-  nix hash to-sri --type sha256 "$nar_hash" 2>/dev/null | grep -v '^warning:' || echo "$nar_hash"
+  local dir="$TMP_DIR/src"
+  rm -rf "$dir"
+  mkdir -p "$dir"
+  tar -xzf "$path" -C "$dir"
+  local roots=("$dir"/*)
+  if [ "${#roots[@]}" -eq 1 ] && [ -d "${roots[0]}" ]; then
+    dir="${roots[0]}"
+  fi
+  local hash
+  hash=$(nix hash path --sri "$dir")
+  [[ "$hash" =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || error "Invalid hash for $path: '$hash'"
+  echo "$hash"
 }
 
 # --- List the crates.io wraps of a source tarball as fetchCrate args ---
@@ -91,7 +100,7 @@ extract_wraps() {
   mkdir -p "$dir"
   tar -xzf "$tarball" -C "$dir" --wildcards --no-wildcards-match-slash '*/subprojects/*.wrap'     || error "No subprojects/*.wrap in $tarball"
 
-  local f url hash
+  local f url hash pname version sri
   for f in "$dir"/*/subprojects/*.wrap; do
     read -r url hash < <(awk -F' *= *' '
       /^\[/ { sec = $0 }
@@ -99,7 +108,12 @@ extract_wraps() {
       sec == "[wrap-file]" && $1 == "source_hash" { hash = $2 }
       END { print url, hash }' "$f")
     [[ "$url" =~ crates\.io/(api/v1/)?crates/([^/]+)/([^/]+)/download ]] || continue
-    jq -n --arg pname "${BASH_REMATCH[2]}" --arg version "${BASH_REMATCH[3]}"       --arg hash "$(nix hash to-sri --type sha256 "$hash" 2>/dev/null | grep -v '^warning:')"       '{pname: $pname, version: $version, hash: $hash}'
+    pname="${BASH_REMATCH[2]}"
+    version="${BASH_REMATCH[3]}"
+    sri=$(nix hash convert --hash-algo sha256 --to sri "$hash")
+    [[ "$sri" =~ ^sha256-[A-Za-z0-9+/]{43}=$ ]] || error "Invalid wrap hash for $pname: '$sri'"
+    jq -n --arg pname "$pname" --arg version "$version" --arg hash "$sri" \
+      '{pname: $pname, version: $version, hash: $hash}'
   done | jq -s 'sort_by(.pname)'
 }
 
@@ -156,7 +170,9 @@ update_rc() {
   local hash
   hash=$(compute_hash "$TMP_DIR/rc.tar.gz")
   info "  Hash: $hash"
-  write_pin "$RC_JSON" "$latest_rc" "$tag" "$hash" "$(extract_wraps "$TMP_DIR/rc.tar.gz")"
+  local wraps
+  wraps=$(extract_wraps "$TMP_DIR/rc.tar.gz")
+  write_pin "$RC_JSON" "$latest_rc" "$tag" "$hash" "$wraps"
   info "  RC updated: $latest_rc"
 }
 
@@ -246,7 +262,9 @@ else: print(int(float(s)))
     version="${git_rev:0:7}"
     info "  WARNING: could not read a usable VERSION from source; using bare short rev $version"
   fi
-  write_pin "$GIT_JSON" "$version" "$git_rev" "$hash" "$(extract_wraps "$TMP_DIR/git.tar.gz")"
+  local wraps
+  wraps=$(extract_wraps "$TMP_DIR/git.tar.gz")
+  write_pin "$GIT_JSON" "$version" "$git_rev" "$hash" "$wraps"
   info "  Git updated: $version"
 }
 
